@@ -1,22 +1,60 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AuraliX Enterprise Hosting Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: guilds
+    description: Guild management
+  - name: users
+    description: User management
+  - name: vps
+    description: VPS/Container management
+  - name: servers
+    description: Pterodactyl server management
+  - name: nodes
+    description: Node management
+  - name: allocations
+    description: Allocation management
+  - name: eggs
+    description: Egg management
+  - name: nests
+    description: Nest management
+  - name: tickets
+    description: Ticket management
+  - name: billing
+    description: Billing management
+  - name: subscriptions
+    description: Subscription management
+  - name: backups
+    description: Backup management
+  - name: networks
+    description: Network management
+  - name: firewalls
+    description: Firewall management
+  - name: monitoring
+    description: Monitoring management
+  - name: alerts
+    description: Alert management
+  - name: audit
+    description: Audit log management
+  - name: databases
+    description: Database management
+  - name: commands
+    description: Command registry
+  - name: stats
+    description: Statistics and aggregates
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +62,1769 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── STATS ────────────────────────────────────────────────────────────────
+  /stats/overview:
+    get:
+      operationId: getStatsOverview
+      tags: [stats]
+      summary: Platform overview stats
+      responses:
+        "200":
+          description: Overview statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsOverview"
+
+  /stats/resource-usage:
+    get:
+      operationId: getResourceUsage
+      tags: [stats]
+      summary: Aggregate resource usage
+      responses:
+        "200":
+          description: Resource usage stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResourceUsageStats"
+
+  /stats/commands:
+    get:
+      operationId: getCommandStats
+      tags: [stats]
+      summary: Command usage statistics
+      responses:
+        "200":
+          description: Command stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandStats"
+
+  # ─── GUILDS ───────────────────────────────────────────────────────────────
+  /guilds:
+    get:
+      operationId: listGuilds
+      tags: [guilds]
+      summary: List all guilds
+      responses:
+        "200":
+          description: List of guilds
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Guild"
+    post:
+      operationId: createGuild
+      tags: [guilds]
+      summary: Create guild record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuildInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Guild"
+
+  /guilds/{id}:
+    get:
+      operationId: getGuild
+      tags: [guilds]
+      summary: Get guild by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Guild
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Guild"
+    patch:
+      operationId: updateGuild
+      tags: [guilds]
+      summary: Update guild
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuildUpdate"
+      responses:
+        "200":
+          description: Updated guild
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Guild"
+    delete:
+      operationId: deleteGuild
+      tags: [guilds]
+      summary: Delete guild
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── USERS ────────────────────────────────────────────────────────────────
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users
+      parameters:
+        - name: guildId
+          in: query
+          schema:
+            type: integer
+        - name: role
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlatformUser"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformUser"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformUser"
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformUser"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /users/{id}/resources:
+    get:
+      operationId: getUserResources
+      tags: [users]
+      summary: Get user resource allocations
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User resources
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResources"
+
+  # ─── VPS ──────────────────────────────────────────────────────────────────
+  /vps:
+    get:
+      operationId: listVPS
+      tags: [vps]
+      summary: List all VPS instances
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: integer
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: nodeId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of VPS instances
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VPS"
+    post:
+      operationId: createVPS
+      tags: [vps]
+      summary: Create VPS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VPSInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VPS"
+
+  /vps/{id}:
+    get:
+      operationId: getVPS
+      tags: [vps]
+      summary: Get VPS
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: VPS
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VPS"
+    patch:
+      operationId: updateVPS
+      tags: [vps]
+      summary: Update VPS
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VPSUpdate"
+      responses:
+        "200":
+          description: Updated VPS
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VPS"
+    delete:
+      operationId: deleteVPS
+      tags: [vps]
+      summary: Delete VPS
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /vps/{id}/status:
+    get:
+      operationId: getVPSStatus
+      tags: [vps]
+      summary: Get VPS status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: VPS status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VPSStatus"
+
+  /vps/{id}/action:
+    post:
+      operationId: vpsAction
+      tags: [vps]
+      summary: Perform VPS action
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VPSActionInput"
+      responses:
+        "200":
+          description: Action result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  # ─── SERVERS (PTERODACTYL) ────────────────────────────────────────────────
+  /servers:
+    get:
+      operationId: listServers
+      tags: [servers]
+      summary: List all servers
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: integer
+        - name: nodeId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of servers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Server"
+    post:
+      operationId: createServer
+      tags: [servers]
+      summary: Create Pterodactyl server
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServerInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Server"
+
+  /servers/{id}:
+    get:
+      operationId: getServer
+      tags: [servers]
+      summary: Get server
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Server
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Server"
+    patch:
+      operationId: updateServer
+      tags: [servers]
+      summary: Update server
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServerUpdate"
+      responses:
+        "200":
+          description: Updated server
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Server"
+    delete:
+      operationId: deleteServer
+      tags: [servers]
+      summary: Delete server
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /servers/{id}/action:
+    post:
+      operationId: serverAction
+      tags: [servers]
+      summary: Perform server action
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServerActionInput"
+      responses:
+        "200":
+          description: Action result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /servers/{id}/resources:
+    get:
+      operationId: getServerResources
+      tags: [servers]
+      summary: Get server resource usage
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Server resources
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerResourceUsage"
+
+  # ─── NODES ────────────────────────────────────────────────────────────────
+  /nodes:
+    get:
+      operationId: listNodes
+      tags: [nodes]
+      summary: List all nodes
+      responses:
+        "200":
+          description: List of nodes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Node"
+    post:
+      operationId: createNode
+      tags: [nodes]
+      summary: Create node
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NodeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Node"
+
+  /nodes/{id}:
+    get:
+      operationId: getNode
+      tags: [nodes]
+      summary: Get node
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Node
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Node"
+    patch:
+      operationId: updateNode
+      tags: [nodes]
+      summary: Update node
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NodeUpdate"
+      responses:
+        "200":
+          description: Updated node
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Node"
+    delete:
+      operationId: deleteNode
+      tags: [nodes]
+      summary: Delete node
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /nodes/{id}/stats:
+    get:
+      operationId: getNodeStats
+      tags: [nodes]
+      summary: Get node statistics
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Node stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NodeStats"
+
+  # ─── ALLOCATIONS ──────────────────────────────────────────────────────────
+  /allocations:
+    get:
+      operationId: listAllocations
+      tags: [allocations]
+      summary: List all allocations
+      parameters:
+        - name: nodeId
+          in: query
+          schema:
+            type: integer
+        - name: assigned
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of allocations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Allocation"
+    post:
+      operationId: createAllocation
+      tags: [allocations]
+      summary: Create allocation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AllocationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Allocation"
+
+  /allocations/{id}:
+    get:
+      operationId: getAllocation
+      tags: [allocations]
+      summary: Get allocation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Allocation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Allocation"
+    delete:
+      operationId: deleteAllocation
+      tags: [allocations]
+      summary: Delete allocation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── EGGS ─────────────────────────────────────────────────────────────────
+  /eggs:
+    get:
+      operationId: listEggs
+      tags: [eggs]
+      summary: List all eggs
+      parameters:
+        - name: nestId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of eggs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Egg"
+    post:
+      operationId: createEgg
+      tags: [eggs]
+      summary: Create egg
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EggInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Egg"
+
+  /eggs/{id}:
+    get:
+      operationId: getEgg
+      tags: [eggs]
+      summary: Get egg
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Egg
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Egg"
+    patch:
+      operationId: updateEgg
+      tags: [eggs]
+      summary: Update egg
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EggUpdate"
+      responses:
+        "200":
+          description: Updated egg
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Egg"
+    delete:
+      operationId: deleteEgg
+      tags: [eggs]
+      summary: Delete egg
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── NESTS ────────────────────────────────────────────────────────────────
+  /nests:
+    get:
+      operationId: listNests
+      tags: [nests]
+      summary: List all nests
+      responses:
+        "200":
+          description: List of nests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Nest"
+    post:
+      operationId: createNest
+      tags: [nests]
+      summary: Create nest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NestInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Nest"
+
+  /nests/{id}:
+    get:
+      operationId: getNest
+      tags: [nests]
+      summary: Get nest
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Nest
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Nest"
+    patch:
+      operationId: updateNest
+      tags: [nests]
+      summary: Update nest
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NestUpdate"
+      responses:
+        "200":
+          description: Updated nest
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Nest"
+    delete:
+      operationId: deleteNest
+      tags: [nests]
+      summary: Delete nest
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── TICKETS ──────────────────────────────────────────────────────────────
+  /tickets:
+    get:
+      operationId: listTickets
+      tags: [tickets]
+      summary: List all tickets
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: priority
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of tickets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ticket"
+    post:
+      operationId: createTicket
+      tags: [tickets]
+      summary: Create ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TicketInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+
+  /tickets/{id}:
+    get:
+      operationId: getTicket
+      tags: [tickets]
+      summary: Get ticket
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+    patch:
+      operationId: updateTicket
+      tags: [tickets]
+      summary: Update ticket
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TicketUpdate"
+      responses:
+        "200":
+          description: Updated ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+    delete:
+      operationId: deleteTicket
+      tags: [tickets]
+      summary: Delete ticket
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /tickets/stats:
+    get:
+      operationId: getTicketStats
+      tags: [tickets]
+      summary: Get ticket statistics
+      responses:
+        "200":
+          description: Ticket stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketStats"
+
+  # ─── BILLING ──────────────────────────────────────────────────────────────
+  /billing:
+    get:
+      operationId: listBilling
+      tags: [billing]
+      summary: List billing records
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of billing records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BillingRecord"
+    post:
+      operationId: createBilling
+      tags: [billing]
+      summary: Create billing record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BillingInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingRecord"
+
+  /billing/{id}:
+    get:
+      operationId: getBilling
+      tags: [billing]
+      summary: Get billing record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Billing record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingRecord"
+    patch:
+      operationId: updateBilling
+      tags: [billing]
+      summary: Update billing record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BillingUpdate"
+      responses:
+        "200":
+          description: Updated billing record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingRecord"
+
+  # ─── SUBSCRIPTIONS ────────────────────────────────────────────────────────
+  /subscriptions:
+    get:
+      operationId: listSubscriptions
+      tags: [subscriptions]
+      summary: List subscriptions
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of subscriptions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Subscription"
+    post:
+      operationId: createSubscription
+      tags: [subscriptions]
+      summary: Create subscription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubscriptionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+
+  /subscriptions/{id}:
+    get:
+      operationId: getSubscription
+      tags: [subscriptions]
+      summary: Get subscription
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Subscription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+    patch:
+      operationId: updateSubscription
+      tags: [subscriptions]
+      summary: Update subscription
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubscriptionUpdate"
+      responses:
+        "200":
+          description: Updated subscription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+    delete:
+      operationId: deleteSubscription
+      tags: [subscriptions]
+      summary: Cancel subscription
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Cancelled
+
+  # ─── BACKUPS ──────────────────────────────────────────────────────────────
+  /backups:
+    get:
+      operationId: listBackups
+      tags: [backups]
+      summary: List all backups
+      parameters:
+        - name: serverId
+          in: query
+          schema:
+            type: integer
+        - name: vpsId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of backups
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Backup"
+    post:
+      operationId: createBackup
+      tags: [backups]
+      summary: Create backup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BackupInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Backup"
+
+  /backups/{id}:
+    get:
+      operationId: getBackup
+      tags: [backups]
+      summary: Get backup
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Backup
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Backup"
+    delete:
+      operationId: deleteBackup
+      tags: [backups]
+      summary: Delete backup
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /backups/{id}/restore:
+    post:
+      operationId: restoreBackup
+      tags: [backups]
+      summary: Restore backup
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Restore result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  # ─── NETWORKS ─────────────────────────────────────────────────────────────
+  /networks:
+    get:
+      operationId: listNetworks
+      tags: [networks]
+      summary: List all networks
+      responses:
+        "200":
+          description: List of networks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Network"
+    post:
+      operationId: createNetwork
+      tags: [networks]
+      summary: Create network
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NetworkInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Network"
+
+  /networks/{id}:
+    get:
+      operationId: getNetwork
+      tags: [networks]
+      summary: Get network
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Network
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Network"
+    patch:
+      operationId: updateNetwork
+      tags: [networks]
+      summary: Update network
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NetworkUpdate"
+      responses:
+        "200":
+          description: Updated network
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Network"
+    delete:
+      operationId: deleteNetwork
+      tags: [networks]
+      summary: Delete network
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── FIREWALLS ────────────────────────────────────────────────────────────
+  /firewalls:
+    get:
+      operationId: listFirewalls
+      tags: [firewalls]
+      summary: List all firewall rules
+      parameters:
+        - name: vpsId
+          in: query
+          schema:
+            type: integer
+        - name: serverId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of firewall rules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FirewallRule"
+    post:
+      operationId: createFirewallRule
+      tags: [firewalls]
+      summary: Create firewall rule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FirewallRuleInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FirewallRule"
+
+  /firewalls/{id}:
+    get:
+      operationId: getFirewallRule
+      tags: [firewalls]
+      summary: Get firewall rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Firewall rule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FirewallRule"
+    patch:
+      operationId: updateFirewallRule
+      tags: [firewalls]
+      summary: Update firewall rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FirewallRuleUpdate"
+      responses:
+        "200":
+          description: Updated rule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FirewallRule"
+    delete:
+      operationId: deleteFirewallRule
+      tags: [firewalls]
+      summary: Delete firewall rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── MONITORING ───────────────────────────────────────────────────────────
+  /monitoring:
+    get:
+      operationId: listMonitoringMetrics
+      tags: [monitoring]
+      summary: List monitoring metrics
+      parameters:
+        - name: resourceId
+          in: query
+          schema:
+            type: integer
+        - name: resourceType
+          in: query
+          schema:
+            type: string
+        - name: metric
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Monitoring metrics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonitoringMetric"
+
+  /monitoring/summary:
+    get:
+      operationId: getMonitoringSummary
+      tags: [monitoring]
+      summary: Get monitoring summary
+      responses:
+        "200":
+          description: Monitoring summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonitoringSummary"
+
+  # ─── ALERTS ───────────────────────────────────────────────────────────────
+  /alerts:
+    get:
+      operationId: listAlerts
+      tags: [alerts]
+      summary: List all alerts
+      parameters:
+        - name: resolved
+          in: query
+          schema:
+            type: boolean
+        - name: severity
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+    post:
+      operationId: createAlert
+      tags: [alerts]
+      summary: Create alert
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlertInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+
+  /alerts/{id}:
+    get:
+      operationId: getAlert
+      tags: [alerts]
+      summary: Get alert
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Alert
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+    patch:
+      operationId: updateAlert
+      tags: [alerts]
+      summary: Update alert
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlertUpdate"
+      responses:
+        "200":
+          description: Updated alert
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+    delete:
+      operationId: deleteAlert
+      tags: [alerts]
+      summary: Delete alert
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── AUDIT ────────────────────────────────────────────────────────────────
+  /audit:
+    get:
+      operationId: listAuditLogs
+      tags: [audit]
+      summary: List audit logs
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: integer
+        - name: action
+          in: query
+          schema:
+            type: string
+        - name: resourceType
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Audit logs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditLogPage"
+
+  # ─── DATABASES ────────────────────────────────────────────────────────────
+  /databases:
+    get:
+      operationId: listDatabases
+      tags: [databases]
+      summary: List all server databases
+      parameters:
+        - name: serverId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of databases
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ServerDatabase"
+    post:
+      operationId: createDatabase
+      tags: [databases]
+      summary: Create database
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServerDatabaseInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerDatabase"
+
+  /databases/{id}:
+    get:
+      operationId: getDatabase
+      tags: [databases]
+      summary: Get database
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Database
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerDatabase"
+    delete:
+      operationId: deleteDatabase
+      tags: [databases]
+      summary: Delete database
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── COMMANDS ─────────────────────────────────────────────────────────────
+  /commands:
+    get:
+      operationId: listCommands
+      tags: [commands]
+      summary: List all registered commands
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of commands
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CommandInfo"
+
+  /commands/usage:
+    get:
+      operationId: getCommandUsage
+      tags: [commands]
+      summary: Get recent command usage logs
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Command usage
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CommandUsageLog"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +1832,825 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    # ─── STATS ────────────────────────────────────────────────────────────
+    StatsOverview:
+      type: object
+      properties:
+        totalVPS: { type: integer }
+        totalServers: { type: integer }
+        totalNodes: { type: integer }
+        totalUsers: { type: integer }
+        activeTickets: { type: integer }
+        totalBackups: { type: integer }
+        totalAlerts: { type: integer }
+        revenueThisMonth: { type: number }
+        vpsOnline: { type: integer }
+        serversOnline: { type: integer }
+        nodesOnline: { type: integer }
+        commandsExecuted: { type: integer }
+      required: [totalVPS, totalServers, totalNodes, totalUsers, activeTickets, totalBackups, totalAlerts, revenueThisMonth, vpsOnline, serversOnline, nodesOnline, commandsExecuted]
+
+    ResourceUsageStats:
+      type: object
+      properties:
+        totalRamMb: { type: integer }
+        usedRamMb: { type: integer }
+        totalCpuPercent: { type: number }
+        usedCpuPercent: { type: number }
+        totalDiskMb: { type: integer }
+        usedDiskMb: { type: integer }
+        totalBandwidthMb: { type: integer }
+        usedBandwidthMb: { type: integer }
+      required: [totalRamMb, usedRamMb, totalCpuPercent, usedCpuPercent, totalDiskMb, usedDiskMb, totalBandwidthMb, usedBandwidthMb]
+
+    CommandStats:
+      type: object
+      properties:
+        totalCommands: { type: integer }
+        totalCategories: { type: integer }
+        executionsToday: { type: integer }
+        executionsThisWeek: { type: integer }
+        topCommands:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              count: { type: integer }
+            required: [name, count]
+      required: [totalCommands, totalCategories, executionsToday, executionsThisWeek, topCommands]
+
+    # ─── GUILD ────────────────────────────────────────────────────────────
+    Guild:
+      type: object
+      properties:
+        id: { type: integer }
+        discordId: { type: string }
+        name: { type: string }
+        iconUrl: { type: ["string", "null"] }
+        prefix: { type: string }
+        adminRoleId: { type: ["string", "null"] }
+        staffRoleId: { type: ["string", "null"] }
+        logChannelId: { type: ["string", "null"] }
+        ticketChannelId: { type: ["string", "null"] }
+        pterodactylUrl: { type: ["string", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+      required: [id, discordId, name, prefix, createdAt, updatedAt]
+
+    GuildInput:
+      type: object
+      properties:
+        discordId: { type: string }
+        name: { type: string }
+        prefix: { type: string }
+        iconUrl: { type: string }
+      required: [discordId, name]
+
+    GuildUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        prefix: { type: string }
+        adminRoleId: { type: string }
+        staffRoleId: { type: string }
+        logChannelId: { type: string }
+        ticketChannelId: { type: string }
+        pterodactylUrl: { type: string }
+
+    # ─── USER ─────────────────────────────────────────────────────────────
+    PlatformUser:
+      type: object
+      properties:
+        id: { type: integer }
+        discordId: { type: string }
+        username: { type: string }
+        avatarUrl: { type: ["string", "null"] }
+        role: { type: string }
+        credits: { type: number }
+        pterodactylId: { type: ["string", "null"] }
+        panelEmail: { type: ["string", "null"] }
+        isBanned: { type: boolean }
+        banReason: { type: ["string", "null"] }
+        guildId: { type: ["integer", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+      required: [id, discordId, username, role, credits, isBanned, createdAt, updatedAt]
+
+    UserInput:
+      type: object
+      properties:
+        discordId: { type: string }
+        username: { type: string }
+        avatarUrl: { type: string }
+        guildId: { type: integer }
+      required: [discordId, username]
+
+    UserUpdate:
+      type: object
+      properties:
+        username: { type: string }
+        role: { type: string }
+        credits: { type: number }
+        pterodactylId: { type: string }
+        panelEmail: { type: string }
+        isBanned: { type: boolean }
+        banReason: { type: string }
+
+    UserResources:
+      type: object
+      properties:
+        userId: { type: integer }
+        totalServers: { type: integer }
+        totalVPS: { type: integer }
+        ramMb: { type: integer }
+        cpuPercent: { type: number }
+        diskMb: { type: integer }
+        bandwidthMb: { type: integer }
+        credits: { type: number }
+      required: [userId, totalServers, totalVPS, ramMb, cpuPercent, diskMb, bandwidthMb, credits]
+
+    # ─── VPS ──────────────────────────────────────────────────────────────
+    VPS:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        type: { type: string }
+        status: { type: string }
+        userId: { type: integer }
+        nodeId: { type: ["integer", "null"] }
+        ipAddress: { type: ["string", "null"] }
+        port: { type: ["integer", "null"] }
+        ramMb: { type: integer }
+        cpuCores: { type: integer }
+        diskMb: { type: integer }
+        bandwidthMb: { type: integer }
+        osTemplate: { type: ["string", "null"] }
+        containerId: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+      required: [id, name, type, status, userId, ramMb, cpuCores, diskMb, bandwidthMb, createdAt, updatedAt]
+
+    VPSInput:
+      type: object
+      properties:
+        name: { type: string }
+        type: { type: string }
+        userId: { type: integer }
+        nodeId: { type: integer }
+        ramMb: { type: integer }
+        cpuCores: { type: integer }
+        diskMb: { type: integer }
+        bandwidthMb: { type: integer }
+        osTemplate: { type: string }
+      required: [name, type, userId, ramMb, cpuCores, diskMb, bandwidthMb]
+
+    VPSUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        status: { type: string }
+        ramMb: { type: integer }
+        cpuCores: { type: integer }
+        diskMb: { type: integer }
+        bandwidthMb: { type: integer }
+        notes: { type: string }
+
+    VPSStatus:
+      type: object
+      properties:
+        id: { type: integer }
+        status: { type: string }
+        cpuPercent: { type: number }
+        ramUsedMb: { type: integer }
+        diskUsedMb: { type: integer }
+        networkIn: { type: integer }
+        networkOut: { type: integer }
+        uptime: { type: ["integer", "null"] }
+      required: [id, status, cpuPercent, ramUsedMb, diskUsedMb, networkIn, networkOut]
+
+    VPSActionInput:
+      type: object
+      properties:
+        action: { type: string }
+        params: { type: object }
+      required: [action]
+
+    ActionResult:
+      type: object
+      properties:
+        success: { type: boolean }
+        message: { type: string }
+        data: { type: object }
+      required: [success, message]
+
+    # ─── SERVER ───────────────────────────────────────────────────────────
+    Server:
+      type: object
+      properties:
+        id: { type: integer }
+        panelId: { type: ["string", "null"] }
+        name: { type: string }
+        description: { type: ["string", "null"] }
+        status: { type: string }
+        userId: { type: integer }
+        nodeId: { type: ["integer", "null"] }
+        eggId: { type: ["integer", "null"] }
+        nestId: { type: ["integer", "null"] }
+        allocationId: { type: ["integer", "null"] }
+        ramMb: { type: integer }
+        cpuPercent: { type: integer }
+        diskMb: { type: integer }
+        bandwidthMb: { type: integer }
+        backupLimit: { type: integer }
+        databaseLimit: { type: integer }
+        ipAddress: { type: ["string", "null"] }
+        port: { type: ["integer", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+      required: [id, name, status, userId, ramMb, cpuPercent, diskMb, bandwidthMb, backupLimit, databaseLimit, createdAt, updatedAt]
+
+    ServerInput:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+        userId: { type: integer }
+        nodeId: { type: integer }
+        eggId: { type: integer }
+        nestId: { type: integer }
+        allocationId: { type: integer }
+        ramMb: { type: integer }
+        cpuPercent: { type: integer }
+        diskMb: { type: integer }
+        bandwidthMb: { type: integer }
+        backupLimit: { type: integer }
+        databaseLimit: { type: integer }
+      required: [name, userId, ramMb, cpuPercent, diskMb, bandwidthMb]
+
+    ServerUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+        status: { type: string }
+        ramMb: { type: integer }
+        cpuPercent: { type: integer }
+        diskMb: { type: integer }
+        bandwidthMb: { type: integer }
+        backupLimit: { type: integer }
+        databaseLimit: { type: integer }
+
+    ServerActionInput:
+      type: object
+      properties:
+        action: { type: string }
+      required: [action]
+
+    ServerResourceUsage:
+      type: object
+      properties:
+        serverId: { type: integer }
+        cpuPercent: { type: number }
+        ramUsedMb: { type: integer }
+        diskUsedMb: { type: integer }
+        networkIn: { type: integer }
+        networkOut: { type: integer }
+        uptime: { type: ["integer", "null"] }
+      required: [serverId, cpuPercent, ramUsedMb, diskUsedMb, networkIn, networkOut]
+
+    # ─── NODE ─────────────────────────────────────────────────────────────
+    Node:
+      type: object
+      properties:
+        id: { type: integer }
+        panelId: { type: ["string", "null"] }
+        name: { type: string }
+        location: { type: ["string", "null"] }
+        fqdn: { type: ["string", "null"] }
+        scheme: { type: string }
+        status: { type: string }
+        isPublic: { type: boolean }
+        totalRamMb: { type: integer }
+        usedRamMb: { type: integer }
+        totalDiskMb: { type: integer }
+        usedDiskMb: { type: integer }
+        daemonPort: { type: integer }
+        serverCount: { type: integer }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+      required: [id, name, scheme, status, isPublic, totalRamMb, usedRamMb, totalDiskMb, usedDiskMb, daemonPort, serverCount, createdAt, updatedAt]
+
+    NodeInput:
+      type: object
+      properties:
+        name: { type: string }
+        location: { type: string }
+        fqdn: { type: string }
+        scheme: { type: string }
+        isPublic: { type: boolean }
+        totalRamMb: { type: integer }
+        totalDiskMb: { type: integer }
+        daemonPort: { type: integer }
+      required: [name, totalRamMb, totalDiskMb]
+
+    NodeUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        location: { type: string }
+        status: { type: string }
+        totalRamMb: { type: integer }
+        totalDiskMb: { type: integer }
+        isPublic: { type: boolean }
+
+    NodeStats:
+      type: object
+      properties:
+        nodeId: { type: integer }
+        cpuPercent: { type: number }
+        ramPercent: { type: number }
+        diskPercent: { type: number }
+        networkIn: { type: integer }
+        networkOut: { type: integer }
+        activeServers: { type: integer }
+        uptime: { type: ["integer", "null"] }
+      required: [nodeId, cpuPercent, ramPercent, diskPercent, networkIn, networkOut, activeServers]
+
+    # ─── ALLOCATION ───────────────────────────────────────────────────────
+    Allocation:
+      type: object
+      properties:
+        id: { type: integer }
+        panelId: { type: ["string", "null"] }
+        nodeId: { type: integer }
+        ipAddress: { type: string }
+        port: { type: integer }
+        alias: { type: ["string", "null"] }
+        isAssigned: { type: boolean }
+        serverId: { type: ["integer", "null"] }
+        createdAt: { type: string }
+      required: [id, nodeId, ipAddress, port, isAssigned, createdAt]
+
+    AllocationInput:
+      type: object
+      properties:
+        nodeId: { type: integer }
+        ipAddress: { type: string }
+        port: { type: integer }
+        alias: { type: string }
+      required: [nodeId, ipAddress, port]
+
+    # ─── EGG ──────────────────────────────────────────────────────────────
+    Egg:
+      type: object
+      properties:
+        id: { type: integer }
+        panelId: { type: ["string", "null"] }
+        nestId: { type: integer }
+        name: { type: string }
+        description: { type: ["string", "null"] }
+        dockerImage: { type: ["string", "null"] }
+        startupCommand: { type: ["string", "null"] }
+        isActive: { type: boolean }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+      required: [id, nestId, name, isActive, createdAt, updatedAt]
+
+    EggInput:
+      type: object
+      properties:
+        nestId: { type: integer }
+        name: { type: string }
+        description: { type: string }
+        dockerImage: { type: string }
+        startupCommand: { type: string }
+      required: [nestId, name]
+
+    EggUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+        dockerImage: { type: string }
+        startupCommand: { type: string }
+        isActive: { type: boolean }
+
+    # ─── NEST ─────────────────────────────────────────────────────────────
+    Nest:
+      type: object
+      properties:
+        id: { type: integer }
+        panelId: { type: ["string", "null"] }
+        name: { type: string }
+        description: { type: ["string", "null"] }
+        eggCount: { type: integer }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+      required: [id, name, eggCount, createdAt, updatedAt]
+
+    NestInput:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+      required: [name]
+
+    NestUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+
+    # ─── TICKET ───────────────────────────────────────────────────────────
+    Ticket:
+      type: object
+      properties:
+        id: { type: integer }
+        ticketNumber: { type: string }
+        title: { type: string }
+        description: { type: string }
+        status: { type: string }
+        priority: { type: string }
+        category: { type: string }
+        userId: { type: integer }
+        assigneeId: { type: ["integer", "null"] }
+        channelId: { type: ["string", "null"] }
+        closedAt: { type: ["string", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+      required: [id, ticketNumber, title, description, status, priority, category, userId, createdAt, updatedAt]
+
+    TicketInput:
+      type: object
+      properties:
+        title: { type: string }
+        description: { type: string }
+        priority: { type: string }
+        category: { type: string }
+        userId: { type: integer }
+        channelId: { type: string }
+      required: [title, description, priority, category, userId]
+
+    TicketUpdate:
+      type: object
+      properties:
+        title: { type: string }
+        status: { type: string }
+        priority: { type: string }
+        assigneeId: { type: integer }
+        closedAt: { type: string }
+
+    TicketStats:
+      type: object
+      properties:
+        total: { type: integer }
+        open: { type: integer }
+        inProgress: { type: integer }
+        closed: { type: integer }
+        avgResolutionHours: { type: number }
+      required: [total, open, inProgress, closed, avgResolutionHours]
+
+    # ─── BILLING ──────────────────────────────────────────────────────────
+    BillingRecord:
+      type: object
+      properties:
+        id: { type: integer }
+        userId: { type: integer }
+        amount: { type: number }
+        currency: { type: string }
+        description: { type: string }
+        status: { type: string }
+        type: { type: string }
+        invoiceId: { type: ["string", "null"] }
+        paidAt: { type: ["string", "null"] }
+        dueAt: { type: ["string", "null"] }
+        createdAt: { type: string }
+      required: [id, userId, amount, currency, description, status, type, createdAt]
+
+    BillingInput:
+      type: object
+      properties:
+        userId: { type: integer }
+        amount: { type: number }
+        currency: { type: string }
+        description: { type: string }
+        type: { type: string }
+        dueAt: { type: string }
+      required: [userId, amount, description, type]
+
+    BillingUpdate:
+      type: object
+      properties:
+        status: { type: string }
+        paidAt: { type: string }
+
+    # ─── SUBSCRIPTION ─────────────────────────────────────────────────────
+    Subscription:
+      type: object
+      properties:
+        id: { type: integer }
+        userId: { type: integer }
+        planName: { type: string }
+        planId: { type: string }
+        status: { type: string }
+        ramMb: { type: integer }
+        cpuPercent: { type: integer }
+        diskMb: { type: integer }
+        serverLimit: { type: integer }
+        backupLimit: { type: integer }
+        price: { type: number }
+        currency: { type: string }
+        renewsAt: { type: ["string", "null"] }
+        cancelledAt: { type: ["string", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+      required: [id, userId, planName, planId, status, ramMb, cpuPercent, diskMb, serverLimit, backupLimit, price, currency, createdAt, updatedAt]
+
+    SubscriptionInput:
+      type: object
+      properties:
+        userId: { type: integer }
+        planName: { type: string }
+        planId: { type: string }
+        ramMb: { type: integer }
+        cpuPercent: { type: integer }
+        diskMb: { type: integer }
+        serverLimit: { type: integer }
+        backupLimit: { type: integer }
+        price: { type: number }
+        currency: { type: string }
+        renewsAt: { type: string }
+      required: [userId, planName, planId, ramMb, cpuPercent, diskMb, serverLimit, backupLimit, price]
+
+    SubscriptionUpdate:
+      type: object
+      properties:
+        status: { type: string }
+        planName: { type: string }
+        ramMb: { type: integer }
+        cpuPercent: { type: integer }
+        diskMb: { type: integer }
+        serverLimit: { type: integer }
+        backupLimit: { type: integer }
+        renewsAt: { type: string }
+        cancelledAt: { type: string }
+
+    # ─── BACKUP ───────────────────────────────────────────────────────────
+    Backup:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        type: { type: string }
+        status: { type: string }
+        serverId: { type: ["integer", "null"] }
+        vpsId: { type: ["integer", "null"] }
+        sizeMb: { type: ["integer", "null"] }
+        checksum: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        completedAt: { type: ["string", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+      required: [id, name, type, status, createdAt, updatedAt]
+
+    BackupInput:
+      type: object
+      properties:
+        name: { type: string }
+        type: { type: string }
+        serverId: { type: integer }
+        vpsId: { type: integer }
+        notes: { type: string }
+      required: [name, type]
+
+    # ─── NETWORK ──────────────────────────────────────────────────────────
+    Network:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        type: { type: string }
+        cidr: { type: ["string", "null"] }
+        gateway: { type: ["string", "null"] }
+        vlanId: { type: ["integer", "null"] }
+        nodeId: { type: ["integer", "null"] }
+        isActive: { type: boolean }
+        description: { type: ["string", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+      required: [id, name, type, isActive, createdAt, updatedAt]
+
+    NetworkInput:
+      type: object
+      properties:
+        name: { type: string }
+        type: { type: string }
+        cidr: { type: string }
+        gateway: { type: string }
+        vlanId: { type: integer }
+        nodeId: { type: integer }
+        description: { type: string }
+      required: [name, type]
+
+    NetworkUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        cidr: { type: string }
+        gateway: { type: string }
+        isActive: { type: boolean }
+        description: { type: string }
+
+    # ─── FIREWALL ─────────────────────────────────────────────────────────
+    FirewallRule:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        direction: { type: string }
+        protocol: { type: string }
+        port: { type: ["string", "null"] }
+        sourceIp: { type: ["string", "null"] }
+        destIp: { type: ["string", "null"] }
+        action: { type: string }
+        priority: { type: integer }
+        isActive: { type: boolean }
+        vpsId: { type: ["integer", "null"] }
+        serverId: { type: ["integer", "null"] }
+        nodeId: { type: ["integer", "null"] }
+        description: { type: ["string", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+      required: [id, name, direction, protocol, action, priority, isActive, createdAt, updatedAt]
+
+    FirewallRuleInput:
+      type: object
+      properties:
+        name: { type: string }
+        direction: { type: string }
+        protocol: { type: string }
+        port: { type: string }
+        sourceIp: { type: string }
+        destIp: { type: string }
+        action: { type: string }
+        priority: { type: integer }
+        vpsId: { type: integer }
+        serverId: { type: integer }
+        nodeId: { type: integer }
+        description: { type: string }
+      required: [name, direction, protocol, action]
+
+    FirewallRuleUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        direction: { type: string }
+        protocol: { type: string }
+        port: { type: string }
+        action: { type: string }
+        priority: { type: integer }
+        isActive: { type: boolean }
+        description: { type: string }
+
+    # ─── MONITORING ───────────────────────────────────────────────────────
+    MonitoringMetric:
+      type: object
+      properties:
+        id: { type: integer }
+        resourceId: { type: integer }
+        resourceType: { type: string }
+        metric: { type: string }
+        value: { type: number }
+        unit: { type: string }
+        recordedAt: { type: string }
+      required: [id, resourceId, resourceType, metric, value, unit, recordedAt]
+
+    MonitoringSummary:
+      type: object
+      properties:
+        totalResourcesMonitored: { type: integer }
+        avgCpuPercent: { type: number }
+        avgRamPercent: { type: number }
+        avgDiskPercent: { type: number }
+        alertsTriggeredToday: { type: integer }
+        resourcesAtRisk: { type: integer }
+      required: [totalResourcesMonitored, avgCpuPercent, avgRamPercent, avgDiskPercent, alertsTriggeredToday, resourcesAtRisk]
+
+    # ─── ALERT ────────────────────────────────────────────────────────────
+    Alert:
+      type: object
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        message: { type: string }
+        severity: { type: string }
+        resourceType: { type: string }
+        resourceId: { type: ["integer", "null"] }
+        isResolved: { type: boolean }
+        resolvedAt: { type: ["string", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+      required: [id, title, message, severity, resourceType, isResolved, createdAt, updatedAt]
+
+    AlertInput:
+      type: object
+      properties:
+        title: { type: string }
+        message: { type: string }
+        severity: { type: string }
+        resourceType: { type: string }
+        resourceId: { type: integer }
+      required: [title, message, severity, resourceType]
+
+    AlertUpdate:
+      type: object
+      properties:
+        isResolved: { type: boolean }
+        resolvedAt: { type: string }
+        message: { type: string }
+
+    # ─── AUDIT ────────────────────────────────────────────────────────────
+    AuditLog:
+      type: object
+      properties:
+        id: { type: integer }
+        userId: { type: ["integer", "null"] }
+        discordId: { type: ["string", "null"] }
+        action: { type: string }
+        resourceType: { type: string }
+        resourceId: { type: ["integer", "null"] }
+        details: { type: ["string", "null"] }
+        ipAddress: { type: ["string", "null"] }
+        createdAt: { type: string }
+      required: [id, action, resourceType, createdAt]
+
+    AuditLogPage:
+      type: object
+      properties:
+        total: { type: integer }
+        logs:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditLog"
+      required: [total, logs]
+
+    # ─── SERVER DATABASE ──────────────────────────────────────────────────
+    ServerDatabase:
+      type: object
+      properties:
+        id: { type: integer }
+        panelId: { type: ["string", "null"] }
+        serverId: { type: integer }
+        name: { type: string }
+        host: { type: ["string", "null"] }
+        port: { type: integer }
+        username: { type: ["string", "null"] }
+        isActive: { type: boolean }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+      required: [id, serverId, name, port, isActive, createdAt, updatedAt]
+
+    ServerDatabaseInput:
+      type: object
+      properties:
+        serverId: { type: integer }
+        name: { type: string }
+        host: { type: string }
+        port: { type: integer }
+        username: { type: string }
+      required: [serverId, name, port]
+
+    # ─── COMMANDS ─────────────────────────────────────────────────────────
+    CommandInfo:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: string }
+        usage: { type: string }
+        category: { type: string }
+        adminOnly: { type: boolean }
+        staffOnly: { type: boolean }
+        aliases:
+          type: array
+          items:
+            type: string
+        usageCount: { type: integer }
+      required: [id, name, description, usage, category, adminOnly, staffOnly, aliases, usageCount]
+
+    CommandUsageLog:
+      type: object
+      properties:
+        id: { type: integer }
+        commandName: { type: string }
+        userId: { type: ["integer", "null"] }
+        discordId: { type: string }
+        guildId: { type: ["integer", "null"] }
+        success: { type: boolean }
+        executedAt: { type: string }
+      required: [id, commandName, discordId, success, executedAt]
